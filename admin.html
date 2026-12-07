@@ -29,7 +29,7 @@ button{background:linear-gradient(90deg,#7c5cff,#00d4ff);color:#fff;border:0;pad
   <button onclick="give()">কয়েন যোগ</button><button class="r" onclick="ban(1)">ব্লক</button><button onclick="ban(0)">আনব্লক</button></div>
 </div></div>
 <script>
-firebase.initializeApp({databaseURL:"https://linkboost-f0d5b-default-rtdb.firebaseio.com",projectId:"linkboost-f0d5b"});
+firebase.initializeApp({databaseURL:"https://linkboostbd-default-rtdb.firebaseio.com",projectId:"linkboostbd"});
 const db=firebase.database(),ADMIN_PASS="CHANGE_ME_123",$=i=>document.getElementById(i),R=0.6;
 const key=s=>s.toLowerCase().replace(/[.#$\[\]\/]/g,","),PM=["bKash","Nagad","Rocket","Binance","TRC20","BEP20","bdt","usd"];
 function go(){if($("ap").value!==ADMIN_PASS)return alert("ভুল পাসওয়ার্ড");$("lg").classList.add("hide");$("ab").classList.remove("hide");
