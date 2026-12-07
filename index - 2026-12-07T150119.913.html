@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkBoost – ট্রাফিক এক্সচেঞ্জ</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0b1020;--card:#151b34;--tx:#eef1ff;--mu:#97a0c8;--ac:#7c5cff;--ac2:#00d4ff;--gold:#ffc83d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Bengali",sans-serif}
+.w{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border:1px solid #232b52}
+.prem{border:1px solid var(--gold);background:linear-gradient(135deg,#1c1740,#10243f);box-shadow:0 0 24px #ffc83d33;position:relative}
+.prem:before{content:"★ PREMIUM";position:absolute;top:-10px;left:14px;background:var(--gold);color:#000;font-size:11px;font-weight:700;padding:2px 10px;border-radius:10px}
+.prem img{width:100%;aspect-ratio:728/90;object-fit:cover;border-radius:10px;display:block}.bn{max-width:728px;margin:auto}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #2c3566;background:#0e1329;color:var(--tx);font-size:15px}
+button{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin:6px 0}
+button:disabled{opacity:.5}.sm{width:auto;padding:6px 12px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:130px;text-align:center}
+.big{font-size:26px;font-weight:700;color:var(--gold)}.mu{color:var(--mu);font-size:13px}
+.tabs{display:flex;gap:6px}.tabs button{background:#1d2547}.tabs button.on{background:var(--ac)}
+.dot{display:inline-block;width:8px;height:8px;background:#2ee66b;border-radius:50%;margin-right:6px}
+table{width:100%;font-size:13px;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #232b52;word-break:break-all}
+.hide{display:none}.bar{height:8px;background:#232b52;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac2);width:0}
+.pbtn{background:linear-gradient(110deg,#ffb300,#ff7a00,#ffd54a,#ffb300);background-size:250% 100%;color:#1a1200;animation:sh 3s linear infinite,pu 2s ease-in-out infinite;position:relative;overflow:hidden;letter-spacing:.3px}
+.pbtn.b2{background:linear-gradient(110deg,#7c5cff,#00d4ff,#a46bff,#7c5cff);background-size:250% 100%;color:#fff}
+.pbtn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#ffffff99,transparent);transform:skewX(-20deg);animation:sw 2.4s infinite}
+.pbtn:hover{transform:translateY(-2px) scale(1.02)}
+@keyframes sh{to{background-position:250% 0}}@keyframes pu{50%{box-shadow:0 0 22px #ffb300aa}}@keyframes sw{to{left:130%}}
+.lg{position:absolute;right:12px;top:10px}.lg button{width:auto;padding:5px 12px;font-size:12px;margin:0;background:#232b52}
+</style></head><body><div class="w">
+<div id="top" class="card prem"></div>
+<div style="position:relative"><div class="lg"><button onclick="setLang(lang=='en'?'bn':'en')" id="lb">English</button></div><h2 style="margin:6px 0">🚀 LinkBoost <span class="mu">ট্রাফিক এক্সচেঞ্জ</span></h2></div>
+
+<div id="auth" class="card">
+ <b>লগিন / রেজিস্ট্রেশন</b>
+ <input id="id" placeholder="মোবাইল নম্বর (01XXXXXXXXX) অথবা Gmail">
+ <input id="pw" type="password" maxlength="8" placeholder="৮ অক্ষরের পাসওয়ার্ড">
+ <div class="row"><button class="pbtn" onclick="login()">লগিন</button><button class="pbtn b2" onclick="reg()">নতুন একাউন্ট</button></div>
+ <div class="mu" id="am"></div>
+</div>
+
+<div id="app" class="hide">
+ <div class="card"><div class="row">
+  <div><div class="mu">আমার কয়েন</div><div class="big" id="coins">0</div></div>
+  <div><div class="mu">মোট মেম্বার</div><div class="big" id="mem">0</div></div>
+  <div><div class="mu"><span class="dot"></span>এখন কাজ করছে</div><div class="big" id="onl">0</div></div></div>
+  <div class="mu" id="who" style="margin-top:8px"></div></div>
+ <div class="tabs"><button class="on" onclick="tab(0,this)">কয়েন আর্ন</button><button onclick="tab(1,this)">ক্যাম্পেইন</button><button onclick="tab(2,this)">আমার ক্যাম্পেইন</button><button onclick="tab(3,this)">ডিপজিট</button></div>
+
+ <div id="t0" class="card"><b>অন্যের লিংক ভিজিট করুন, প্রতি ভিজিটে ১ কয়েন</b>
+  <p class="mu">বাটনে ক্লিক করলে নতুন ট্যাব খুলবে। ১৫ সেকেন্ড অপেক্ষা করুন, কয়েন যোগ হবে।</p>
+  <div class="bar"><i id="pb"></i></div>
+  <button id="go" onclick="visit()">▶ ভিজিট শুরু করুন</button><div class="mu" id="vm"></div></div>
+
+ <div id="t1" class="card hide"><b>নিজের ক্যাম্পেইন চালান</b>
+  <input id="cu" placeholder="https://... (Monetag / Adestra / Direct link / Website)">
+  <select id="cp"><option value="500">৫০০ কয়েন → ৩০০ ভিজিটর</option><option value="1000">১০০০ কয়েন → ৬০০ ভিজিটর</option><option value="2000">২০০০ কয়েন → ১২০০ ভিজিটর</option><option value="5000">৫০০০ কয়েন → ৩০০০ ভিজিটর</option></select>
+  <button onclick="mk()">ক্যাম্পেইন জমা দিন</button><div class="mu" id="cm">অ্যাডমিন অ্যাপ্রুভ করলে ভিজিটর যাওয়া শুরু হবে। রেট: ১ কয়েন = ০.৬ ভিজিটর।</div></div>
+
+ <div id="t2" class="card hide"><b>আমার ক্যাম্পেইন</b><table id="mc"></table></div>
+</div>
+
+<div id="t3" class="card hide"><b>কয়েন কিনুন (ডিপজিট)</b>
+  <select id="dm" onchange="payInfo()"><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option><option value="Binance">Binance UID</option><option value="TRC20">USDT TRC20</option><option value="BEP20">USDT BEP20</option></select>
+  <div class="mu" id="pi"></div>
+  <input id="da" type="number" placeholder="পরিমাণ (bKash/Nagad/Rocket = টাকা, ক্রিপ্টো = USD)">
+  <input id="dt" placeholder="ট্রানজেকশন আইডি (TrxID / TxHash)">
+  <button class="pbtn" onclick="dep()">ডিপজিট জমা দিন</button><div class="mu" id="dmsg">টাকা পাঠিয়ে ট্রানজেকশন আইডি দিন। অ্যাডমিন যাচাই করলে কয়েন যোগ হবে।</div>
+  <b style="display:block;margin-top:10px">আমার ডিপজিট</b><table id="md"></table></div>
+</div>
+<script>
+// ===== Firebase =====
+firebase.initializeApp({databaseURL:"https://linkboost-f0d5b-default-rtdb.firebaseio.com",projectId:"linkboost-f0d5b"});
+const db=firebase.database(),R=0.6,ADMIN_PASS="CHANGE_ME_123",$=i=>document.getElementById(i);
+const key=s=>s.toLowerCase().replace(/[.#$\[\]\/]/g,",");
+const BAD=/(tempmail|10minutemail|guerrilla|mailinator|yopmail|trashmail|temp-mail|sharklasers|throwaway|fakeinbox|dispostable)/i;
+let me=null,dev=localStorage.getItem("dev");
+if(!dev){dev="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem("dev",dev)}
+const fp=btoa([navigator.userAgent,screen.width+"x"+screen.height,navigator.language,new Date().getTimezoneOffset()].join("|")).slice(0,40).replace(/[\/+=]/g,"");
+function valid(id){return /^01[3-9]\d{8}$/.test(id)||(/^[a-z0-9.]{6,30}@gmail\.com$/.test(id)&&!BAD.test(id))}
+async function reg(){const id=$("id").value.trim().toLowerCase(),pw=$("pw").value;
+ if(!valid(id))return $("am").textContent=T("সঠিক বাংলাদেশি নম্বর অথবা আসল Gmail দিন (টেম্প নম্বর/মেইল চলবে না)");
+ if(pw.length!=8)return $("am").textContent=T("পাসওয়ার্ড ঠিক ৮ অক্ষরের হতে হবে");
+ const k=key(id);if((await db.ref("users/"+k).get()).exists())return $("am").textContent=T("এই আইডি আগেই নেওয়া হয়েছে, লগিন করুন");
+ const d=await db.ref("devices/"+dev).get(),f=await db.ref("devices/fp_"+fp).get();
+ if(d.exists()||f.exists())return $("am").textContent=T("এই ডিভাইস থেকে ইতিমধ্যে একাউন্ট খোলা হয়েছে");
+ await db.ref("users/"+k).set({id,pw,coins:20,dev,t:Date.now(),last:Date.now()});
+ await db.ref("devices/"+dev).set(k);await db.ref("devices/fp_"+fp).set(k);start(k)}
+async function login(){const id=$("id").value.trim().toLowerCase(),k=key(id),s=await db.ref("users/"+k).get();
+ if(!s.exists()||s.val().pw!==$("pw").value)return $("am").textContent=T("আইডি বা পাসওয়ার্ড ভুল");
+ if(s.val().dev!==dev)return $("am").textContent=T("এই একাউন্ট অন্য ডিভাইসে বাঁধা, এখানে লগিন করা যাবে না");
+ if(s.val().ban)return $("am").textContent=T("একাউন্ট ব্লক");start(k)}
+function start(k){me=k;localStorage.setItem("me",k);$("auth").classList.add("hide");$("app").classList.remove("hide");
+ db.ref("users/"+k+"/coins").on("value",s=>$("coins").textContent=s.val()||0);
+ setInterval(()=>db.ref("users/"+k+"/last").set(Date.now()),30000);db.ref("users/"+k+"/last").set(Date.now());
+ db.ref("users").on("value",s=>{let n=0,o=0,w=[];const now=Date.now();s.forEach(u=>{n++;const v=u.val();if(now-v.last<300000){o++;if(w.length<8){const i=v.id;w.push(i.includes("@")?i.slice(0,2)+"***":i.slice(0,3)+"***"+i.slice(-2))}}});
+  $("mem").textContent=n;$("onl").textContent=o;$("who").textContent=T("কাজ করছেন: ")+(w.join(", ")||"-")});
+ db.ref("deposits").on("value",s=>{let h="";s.forEach(d=>{const v=d.val();if(v.owner===me)h+=`<tr><td>${v.method} ${v.amount}</td><td>${v.status}</td></tr>`});$("md").innerHTML=h});
+ db.ref("campaigns").on("value",s=>{cams=[];let h="";s.forEach(c=>{const v=c.val();cams.push({k:c.key,...v});if(v.owner===me)h+=`<tr><td>${v.url}</td><td>${v.status==="active"?v.left+"/"+v.total:T("অপেক্ষমাণ")}</td></tr>`});$("mc").innerHTML=h||"<tr><td>"+T("কোনো ক্যাম্পেইন নেই")+"</td></tr>"})}
+let cams=[],busy=false;
+function tab(i,b){[0,1,2,3].forEach(x=>$("t"+x).classList.toggle("hide",x!=i));document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on")}
+// ===== Visit: admin links are mixed in invisibly =====
+async function pick(){
+ const al=(await db.ref("admin/links").get()).val()||[];const ok=al.filter(x=>x&&x.url);
+ const pool=cams.filter(c=>c.status==="active"&&c.left>0&&c.owner!==me);
+ if(ok.length&&(Math.random()<0.4||!pool.length)){ // least-visited admin link first => spread over time
+  ok.sort((a,b)=>(a.hit||0)-(b.hit||0));const i=al.indexOf(ok[0]);return{kind:"a",i,url:ok[0].url}}
+ if(!pool.length)return null;const c=pool[Math.floor(Math.random()*pool.length)];return{kind:"c",k:c.k,url:c.url}}
+async function visit(){if(busy)return;const p=await pick();if(!p)return $("vm").textContent=T("এখন কোনো লিংক নেই, একটু পরে চেষ্টা করুন");
+ busy=true;$("go").disabled=true;window.open(p.url,"_blank","noopener");let t=15;$("vm").textContent=T("অপেক্ষা করুন: ")+t+T(" সেকেন্ড");
+ const iv=setInterval(async()=>{t--;$("pb").style.width=((15-t)/15*100)+"%";$("vm").textContent=T("অপেক্ষা করুন: ")+t+T(" সেকেন্ড");
+  if(t<=0){clearInterval(iv);
+   if(p.kind==="a")await db.ref("admin/links/"+p.i+"/hit").transaction(x=>(x||0)+1);
+   else await db.ref("campaigns/"+p.k).transaction(c=>{if(c&&c.left>0){c.left--;if(c.left===0)c.status="done"}return c});
+   await db.ref("users/"+me+"/coins").transaction(x=>(x||0)+1);
+   $("vm").textContent=T("✅ ১ কয়েন যোগ হয়েছে");$("pb").style.width="0";$("go").disabled=false;busy=false}},1000)}
+async function mk(){const url=$("cu").value.trim(),c=+$("cp").value;
+ if(!/^https?:\/\//.test(url))return $("cm").textContent=T("সঠিক লিংক দিন");
+ let ok=false;await db.ref("users/"+me+"/coins").transaction(x=>{if((x||0)>=c){ok=true;return x-c}return x});
+ if(!ok)return $("cm").textContent=T("পর্যাপ্ত কয়েন নেই");
+ await db.ref("campaigns").push({owner:me,url,total:Math.floor(c*R),left:Math.floor(c*R),status:"pending",t:Date.now()});
+ $("cm").textContent=T("জমা হয়েছে, অ্যাডমিন অ্যাপ্রুভের অপেক্ষা করুন");$("cu").value=""}
+// ===== Banner =====
+db.ref("admin/banner").on("value",s=>{const b=s.val();$("top").innerHTML=b&&b.img?`<div class="bn"><a href="${b.url||"#"}" target="_blank" rel="noopener"><img src="${b.img}" alt="ad"></a></div>`:`<div style="text-align:center;padding:30px 0" class="mu">এখানে আপনার বিজ্ঞাপন (728×90)</div>`;
+ $("top").classList.toggle("prem",true)});
+
+// ===== Deposit =====
+let PAY={};db.ref("admin/pay").on("value",s=>{PAY=s.val()||{};payInfo()});
+function payInfo(){const m=$("dm").value,v=PAY[m]||"—";$("pi").textContent=m+": "+v+" | "+(["TRC20","BEP20","Binance"].includes(m)?"1 USD = "+(PAY.usd||1000)+T(" কয়েন"):T("১ টাকা = ")+(PAY.bdt||10)+T(" কয়েন"))}
+async function dep(){const a=+$("da").value,t=$("dt").value.trim(),m=$("dm").value;
+ if(!(a>0)||t.length<6)return $("dmsg").textContent=T("পরিমাণ ও সঠিক ট্রানজেকশন আইডি দিন");
+ const dup=(await db.ref("deposits").orderByChild("trx").equalTo(t).get()).exists();if(dup)return $("dmsg").textContent=T("এই ট্রানজেকশন আইডি আগেই জমা হয়েছে");
+ await db.ref("deposits").push({owner:me,method:m,amount:a,trx:t,status:"pending",t:Date.now()});$("dt").value="";$("da").value="";$("dmsg").textContent=T("জমা হয়েছে, অ্যাডমিন যাচাই করছে")}
+// ===== Language =====
+const EN={"লগিন / রেজিস্ট্রেশন":"Login / Register","লগিন":"Login","নতুন একাউন্ট":"New account","আমার কয়েন":"My coins","মোট মেম্বার":"Total members","এখন কাজ করছে":"Working now","কয়েন আর্ন":"Earn coins","ক্যাম্পেইন":"Campaign","আমার ক্যাম্পেইন":"My campaigns","ডিপজিট":"Deposit","অন্যের লিংক ভিজিট করুন, প্রতি ভিজিটে ১ কয়েন":"Visit others' links, 1 coin per visit","বাটনে ক্লিক করলে নতুন ট্যাব খুলবে। ১৫ সেকেন্ড অপেক্ষা করুন, কয়েন যোগ হবে।":"Click the button to open a new tab. Wait 15 seconds to receive your coin.","▶ ভিজিট শুরু করুন":"▶ Start visit","নিজের ক্যাম্পেইন চালান":"Run your own campaign","৫০০ কয়েন → ৩০০ ভিজিটর":"500 coins → 300 visitors","১০০০ কয়েন → ৬০০ ভিজিটর":"1000 coins → 600 visitors","২০০০ কয়েন → ১২০০ ভিজিটর":"2000 coins → 1200 visitors","৫০০০ কয়েন → ৩০০০ ভিজিটর":"5000 coins → 3000 visitors","ক্যাম্পেইন জমা দিন":"Submit campaign","অ্যাডমিন অ্যাপ্রুভ করলে ভিজিটর যাওয়া শুরু হবে। রেট: ১ কয়েন = ০.৬ ভিজিটর।":"Visitors start after admin approval. Rate: 1 coin = 0.6 visitors.","কয়েন কিনুন (ডিপজিট)":"Buy coins (Deposit)","ডিপজিট জমা দিন":"Submit deposit","আমার ডিপজিট":"My deposits","টাকা পাঠিয়ে ট্রানজেকশন আইডি দিন। অ্যাডমিন যাচাই করলে কয়েন যোগ হবে।":"Send payment and enter the transaction ID. Coins are added after admin verification.","এখানে আপনার বিজ্ঞাপন (728×90)":"Your ad here (728×90)","সঠিক বাংলাদেশি নম্বর অথবা আসল Gmail দিন (টেম্প নম্বর/মেইল চলবে না)":"Enter a valid Bangladeshi number or real Gmail (temp numbers/mails not allowed)","পাসওয়ার্ড ঠিক ৮ অক্ষরের হতে হবে":"Password must be exactly 8 characters","এই আইডি আগেই নেওয়া হয়েছে, লগিন করুন":"This ID is already registered, please login","এই ডিভাইস থেকে ইতিমধ্যে একাউন্ট খোলা হয়েছে":"An account was already created from this device","আইডি বা পাসওয়ার্ড ভুল":"Wrong ID or password","এই একাউন্ট অন্য ডিভাইসে বাঁধা, এখানে লগিন করা যাবে না":"This account is bound to another device","একাউন্ট ব্লক":"Account blocked","এখন কোনো লিংক নেই, একটু পরে চেষ্টা করুন":"No links available now, try again later","✅ ১ কয়েন যোগ হয়েছে":"✅ 1 coin added","সঠিক লিংক দিন":"Enter a valid link","পর্যাপ্ত কয়েন নেই":"Not enough coins","জমা হয়েছে, অ্যাডমিন অ্যাপ্রুভের অপেক্ষা করুন":"Submitted, waiting for admin approval","অপেক্ষমাণ":"Pending","কোনো ক্যাম্পেইন নেই":"No campaigns","কাজ করছেন: ":"Working: ","অপেক্ষা করুন: ":"Please wait: "," সেকেন্ড":" sec","পরিমাণ ও সঠিক ট্রানজেকশন আইডি দিন":"Enter amount and a valid transaction ID","এই ট্রানজেকশন আইডি আগেই জমা হয়েছে":"This transaction ID was already submitted","জমা হয়েছে, অ্যাডমিন যাচাই করছে":"Submitted, admin is verifying","১ টাকা = ":"1 BDT = "," কয়েন":" coins","বাংলা":"বাংলা"};
+const PH={"মোবাইল নম্বর (01XXXXXXXXX) অথবা Gmail":"Mobile number (01XXXXXXXXX) or Gmail","৮ অক্ষরের পাসওয়ার্ড":"8-character password","https://... (Monetag / Adestra / Direct link / Website)":"https://... (Monetag / Adestra / Direct link / Website)","পরিমাণ (bKash/Nagad/Rocket = টাকা, ক্রিপ্টো = USD)":"Amount (bKash/Nagad/Rocket = BDT, crypto = USD)","ট্রানজেকশন আইডি (TrxID / TxHash)":"Transaction ID (TrxID / TxHash)"};
+let lang=localStorage.getItem("lang")||"bn";
+function T(s){return lang==="en"&&EN[s]||s}
+function setLang(l){lang=l;localStorage.setItem("lang",l);$("lb").textContent=l==="en"?"বাংলা":"English";document.documentElement.lang=l;
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(p.tagName==="SCRIPT"||p.tagName==="STYLE")continue;
+  if(n.__o===undefined){const t=n.nodeValue.trim();if(!EN[t])continue;n.__o=n.nodeValue;n.__k=t}
+  if(n.__o!==undefined)n.nodeValue=n.__o.replace(n.__k,l==="en"?EN[n.__k]:n.__k)}
+ document.querySelectorAll("[placeholder]").forEach(e=>{if(!e.__p)e.__p=e.placeholder;e.placeholder=l==="en"&&PH[e.__p]||e.__p});payInfo()}
+setLang(lang);
+if(localStorage.getItem("me")&&location.hash!=="#admin")db.ref("users/"+localStorage.getItem("me")).get().then(s=>{if(s.exists()&&s.val().dev===dev)start(localStorage.getItem("me"))});
+</script></body></html>

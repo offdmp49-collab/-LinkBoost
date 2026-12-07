@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkBoost Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+body{margin:0;background:#0b1020;color:#eef1ff;font-family:system-ui,"Noto Sans Bengali",sans-serif}.w{max-width:860px;margin:auto;padding:12px}
+.card{background:#151b34;border-radius:14px;padding:16px;margin:12px 0;border:1px solid #232b52}
+input{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #2c3566;background:#0e1329;color:#eef1ff;font-size:14px}
+button{background:linear-gradient(90deg,#7c5cff,#00d4ff);color:#fff;border:0;padding:10px 16px;border-radius:9px;font-weight:600;cursor:pointer;margin:4px 2px}
+.sm{padding:5px 10px;font-size:12px}.r{background:#c0392b}table{width:100%;font-size:13px;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #232b52;word-break:break-all}
+.hide{display:none}.mu{color:#97a0c8;font-size:12px}
+</style></head><body><div class="w">
+<h2>🔐 LinkBoost অ্যাডমিন প্যানেল</h2>
+<div id="lg" class="card"><input id="ap" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড"><button onclick="go()">প্রবেশ</button></div>
+<div id="ab" class="hide">
+ <div class="card"><b>📊 স্ট্যাটাস</b><div id="st" class="mu"></div></div>
+ <div class="card"><b>🖼 প্রিমিয়াম ব্যানার (৭২৮×৯০ px)</b>
+  <input id="bi" placeholder="ইমেজ URL (728×90)"><input id="bl" placeholder="ক্লিক লিংক"><button onclick="saveB()">সেভ</button></div>
+ <div class="card"><b>🔗 আমার ৮টি লিংক</b><div id="al"></div><button onclick="saveL()">সব লিংক সেভ</button></div>
+ <div class="card"><b>💳 পেমেন্ট সেটিংস</b>
+  <input id="p_bKash" placeholder="bKash নম্বর"><input id="p_Nagad" placeholder="Nagad নম্বর"><input id="p_Rocket" placeholder="Rocket নম্বর">
+  <input id="p_Binance" placeholder="Binance UID"><input id="p_TRC20" placeholder="USDT TRC20 ঠিকানা"><input id="p_BEP20" placeholder="USDT BEP20 ঠিকানা">
+  <input id="p_bdt" type="number" placeholder="১ টাকায় কত কয়েন (যেমন 10)"><input id="p_usd" type="number" placeholder="১ USD-তে কত কয়েন (যেমন 1000)">
+  <button onclick="saveP()">সেভ</button></div>
+ <div class="card"><b>💰 পেন্ডিং ডিপজিট</b><table id="dp"></table></div>
+ <div class="card"><b>📢 পেন্ডিং ক্যাম্পেইন</b><table id="pend"></table></div>
+ <div class="card"><b>🪙 কয়েন দিন / 🚫 ব্লক</b><input id="gu" placeholder="ইউজার আইডি (নম্বর/জিমেইল)"><input id="gc" type="number" placeholder="কয়েন">
+  <button onclick="give()">কয়েন যোগ</button><button class="r" onclick="ban(1)">ব্লক</button><button onclick="ban(0)">আনব্লক</button></div>
+</div></div>
+<script>
+firebase.initializeApp({databaseURL:"https://linkboost-f0d5b-default-rtdb.firebaseio.com",projectId:"linkboost-f0d5b"});
+const db=firebase.database(),ADMIN_PASS="CHANGE_ME_123",$=i=>document.getElementById(i),R=0.6;
+const key=s=>s.toLowerCase().replace(/[.#$\[\]\/]/g,","),PM=["bKash","Nagad","Rocket","Binance","TRC20","BEP20","bdt","usd"];
+function go(){if($("ap").value!==ADMIN_PASS)return alert("ভুল পাসওয়ার্ড");$("lg").classList.add("hide");$("ab").classList.remove("hide");
+ db.ref("admin/links").get().then(s=>{const a=s.val()||[];let h="";for(let i=0;i<8;i++)h+=`<input id="l${i}" placeholder="লিংক ${i+1}" value="${(a[i]&&a[i].url)||""}"><span class="mu">ভিজিট: ${(a[i]&&a[i].hit)||0}</span>`;$("al").innerHTML=h});
+ db.ref("admin/banner").get().then(s=>{const b=s.val()||{};$("bi").value=b.img||"";$("bl").value=b.url||""});
+ db.ref("admin/pay").get().then(s=>{const p=s.val()||{};PM.forEach(k=>$("p_"+k).value=p[k]||"")});
+ db.ref("users").on("value",s=>{let n=0,o=0;s.forEach(u=>{n++;if(Date.now()-u.val().last<300000)o++});$("st").textContent="মেম্বার: "+n+" | অনলাইন: "+o});
+ db.ref("campaigns").on("value",s=>{let h="";s.forEach(c=>{const v=c.val();if(v.status==="pending")h+=`<tr><td>${v.owner}<br>${v.url}<br>${v.total} ভিজিটর</td><td><button class="sm" onclick="ap_('${c.key}')">অ্যাপ্রুভ</button><button class="sm r" onclick="rj('${c.key}')">বাতিল</button></td></tr>`});$("pend").innerHTML=h||"<tr><td>নেই</td></tr>"});
+ db.ref("deposits").on("value",s=>{let h="";s.forEach(d=>{const v=d.val();if(v.status==="pending")h+=`<tr><td>${v.owner}<br>${v.method}: ${v.amount}<br>TrxID: ${v.trx}</td><td><button class="sm" onclick="dok('${d.key}')">কনফার্ম</button><button class="sm r" onclick="dno('${d.key}')">রিজেক্ট</button></td></tr>`});$("dp").innerHTML=h||"<tr><td>নেই</td></tr>"})}
+async function saveL(){const old=(await db.ref("admin/links").get()).val()||[],a=[];for(let i=0;i<8;i++){const u=$("l"+i).value.trim();a.push({url:u,hit:(old[i]&&old[i].url===u)?(old[i].hit||0):0})}await db.ref("admin/links").set(a);alert("সেভ হয়েছে")}
+function saveB(){db.ref("admin/banner").set({img:$("bi").value.trim(),url:$("bl").value.trim()}).then(()=>alert("সেভ হয়েছে"))}
+function saveP(){const o={};PM.forEach(k=>o[k]=$("p_"+k).value.trim());db.ref("admin/pay").set(o).then(()=>alert("সেভ হয়েছে"))}
+async function dok(k){const r=db.ref("deposits/"+k),d=(await r.get()).val(),p=(await db.ref("admin/pay").get()).val()||{};
+ const rate=["TRC20","BEP20","Binance"].includes(d.method)?(+p.usd||1000):(+p.bdt||10),c=Math.floor(d.amount*rate);
+ let ok=false;await r.child("status").transaction(x=>{if(x==="pending"){ok=true;return"approved"}return x});
+ if(ok){await db.ref("users/"+d.owner+"/coins").transaction(x=>(x||0)+c);alert(c+" কয়েন যোগ হয়েছে")}}
+function dno(k){db.ref("deposits/"+k+"/status").set("rejected")}
+function ap_(k){db.ref("campaigns/"+k+"/status").set("active")}
+async function rj(k){const c=(await db.ref("campaigns/"+k).get()).val();await db.ref("users/"+c.owner+"/coins").transaction(x=>(x||0)+Math.ceil(c.total/R));db.ref("campaigns/"+k).remove()}
+function give(){db.ref("users/"+key($("gu").value.trim())+"/coins").transaction(x=>(x||0)+(+$("gc").value)).then(()=>alert("হয়েছে"))}
+function ban(v){db.ref("users/"+key($("gu").value.trim())+"/ban").set(v?true:null).then(()=>alert("হয়েছে"))}
+</script></body></html>
